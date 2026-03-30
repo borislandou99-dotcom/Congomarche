@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Congo Marché 🇨🇬 | La Boutique du 242</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .product-card { transition: all 0.3s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px -10px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const ADMIN_PWD = "BRAZZA242";
+        const WHATSAPP_NUM = "242060000000"; 
+
+        function App() {
+            // --- LES 20 PRODUITS RÉELS DU CONGO ---
+            const initialProducts = [
+                { id: 1, nom: "Sac de Riz Mémé (25kg)", prix: 18500, image: "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=400", cat: "Nourriture" },
+                { id: 2, nom: "Huile de Palme (5L)", prix: 4500, image: "https://images.unsplash.com/photo-1624727828489-a1e03b79bba8?w=400", cat: "Nourriture" },
+                { id: 3, nom: "Poisson Salé Makayabu (1kg)", prix: 4000, image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400", cat: "Nourriture" },
+                { id: 4, nom: "Pagne Woodin (6 Yards)", prix: 15000, image: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=400", cat: "Mode" },
+                { id: 5, nom: "Poulet de Chair (Entier)", prix: 3500, image: "https://images.unsplash.com/photo-1587593810167-a84920ea0781?w=400", cat: "Nourriture" },
+                { id: 6, nom: "Saka-Saka préparé (Pot)", prix: 2500, image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400", cat: "Nourriture" },
+                { id: 7, nom: "Tecno Spark 10 Pro (256Go)", prix: 115000, image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400", cat: "Électronique" },
+                { id: 8, nom: "Powerbank Oraimo 20k mAh", prix: 15500, image: "https://images.unsplash.com/photo-1609592424109-dd9892f1b177?w=400", cat: "Électronique" },
+                { id: 9, nom: "Savon Monganga (Lot de 4)", prix: 1200, image: "https://images.unsplash.com/photo-1600857062241-98e5dba7f214?w=400", cat: "Hygiène" },
+                { id: 10, nom: "Installation Canal+", prix: 5000, image: "https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400", cat: "Services" },
+                { id: 11, nom: "Sac de Charbon (Makala)", prix: 7000, image: "https://images.unsplash.com/photo-1535090467336-9501f96eef89?w=400", cat: "Énergie" },
+                { id: 12, nom: "Farine de Foufou (25kg)", prix: 12000, image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400", cat: "Nourriture" },
+                { id: 13, nom: "Manioc Rouleau (Brazza)", prix: 500, image: "https://images.unsplash.com/photo-1590779033100-9f60705a2f3b?w=400", cat: "Nourriture" },
+                { id: 14, nom: "Bière NGOK (Caisse de 12)", prix: 9500, image: "https://images.unsplash.com/photo-1584225065152-4a1454aa3d4e?w=400", cat: "Nourriture" },
+                { id: 15, nom: "Lait Nido (400g)", prix: 3200, image: "https://images.unsplash.com/photo-1550583760-706c42403d19?w=400", cat: "Nourriture" },
+                { id: 16, nom: "Piment de Moungali (Pot)", prix: 1000, image: "https://images.unsplash.com/photo-1588252317542-2f3b77a2967d?w=400", cat: "Nourriture" },
+                { id: 17, nom: "Cuisses de Poulet (10kg)", prix: 14000, image: "https://images.unsplash.com/photo-1606502973842-f64bc2785fe5?w=400", cat: "Nourriture" },
+                { id: 18, nom: "Chemise Wax Homme", prix: 8500, image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400", cat: "Mode" },
+                { id: 19, nom: "Sandales en Cuir (Local)", prix: 5500, image: "https://images.unsplash.com/photo-1603487742131-4160ec999306?w=400", cat: "Mode" },
+                { id: 20, nom: "Sucre de Nkayi (5kg)", prix: 4500, image: "https://images.unsplash.com/photo-1581448670548-410d255a0b39?w=400", cat: "Nourriture" }
+            ];
+
+            // Utilisation d'une nouvelle clé 'cm_v3' pour forcer l'affichage des 20 produits
+            const [products, setProducts] = useState(JSON.parse(localStorage.getItem('cm_v3')) || initialProducts);
+            const [orders, setOrders] = useState(JSON.parse(localStorage.getItem('cm_orders_v3')) || []);
+            const [cart, setCart] = useState([]);
+            const [view, setView] = useState('shop'); 
+            const [isAdmin, setIsAdmin] = useState(false);
+            const [search, setSearch] = useState("");
+            const [editingProduct, setEditingProduct] = useState(null);
+
+            useEffect(() => {
+                localStorage.setItem('cm_v3', JSON.stringify(products));
+                localStorage.setItem('cm_orders_v3', JSON.stringify(orders));
+            }, [products, orders]);
+
+            // --- FONCTIONS ---
+            const addToCart = (p) => {
+                const exist = cart.find(x => x.id === p.id);
+                if (exist) setCart(cart.map(x => x.id === p.id ? {...exist, qty: exist.qty + 1} : x));
+                else setCart([...cart, {...p, qty: 1}]);
+                alert(p.nom + " ajouté au panier !");
+            };
+
+            const validateOrder = (e) => {
+                e.preventDefault();
+                const total = cart.reduce((a,c) => a + c.prix*c.qty, 0);
+                const order = { id: Date.now(), client: e.target.nom.value, tel: e.target.tel.value, items: cart, total, status: 'En attente', date: new Date().toLocaleString() };
+                setOrders([...orders, order]);
+                const msg = `🇨🇬 CONGO MARCHÉ\nClient: ${order.client}\nArticles: ${cart.map(i => i.nom + " (x"+i.qty+")").join(", ")}\nTotal: ${total} FCFA`;
+                window.open(`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(msg)}`, "_blank");
+                setCart([]); setView('shop');
+            };
+
+            const filtered = products.filter(p => p.nom.toLowerCase().includes(search.toLowerCase()));
+
+            return (
+                <div className="min-h-screen">
+                    {/* BARRE DE NAVIGATION */}
+                    <header className="bg-white border-b sticky top-0 z-50 px-4 py-4 flex justify-between items-center shadow-sm">
+                        <h1 onClick={() => setView('shop')} className="text-xl font-black text-slate-800 cursor-pointer">
+                            CONGO<span className="text-green-600">MARCHÉ</span>🇨🇬
+                        </h1>
+                        <div className="flex items-center space-x-5">
+                            <div onClick={() => setView('cart')} className="relative cursor-pointer text-slate-600">
+                                <i className="fa-solid fa-basket-shopping text-xl"></i>
+                                {cart.length > 0 && <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{cart.length}</span>}
+                            </div>
+                            <button onClick={() => {
+                                if(isAdmin) setView('admin');
+                                else {
+                                    const p = prompt("Code Admin :");
+                                    if(p === ADMIN_PWD) { setIsAdmin(true); setView('admin'); }
+                                }
+                            }} className={`h-8 w-8 rounded-full flex items-center justify-center transition ${isAdmin ? 'bg-indigo-600 text-white shadow-lg' : 'bg-slate-100 text-slate-400'}`}>
+                                <i className={`fa-solid ${isAdmin ? 'fa-user-tie' : 'fa-lock text-[10px]'}`}></i>
+                            </button>
+                        </div>
+                    </header>
+
+                    <main className="container mx-auto px-4 py-6">
+                        {/* RECHERCHE */}
+                        {view === 'shop' && (
+                            <div>
+                                <div className="mb-6 relative max-w-lg mx-auto">
+                                    <input 
+                                        type="text" 
+                                        placeholder="Rechercher parmi les 20 produits..." 
+                                        className="w-full p-4 rounded-2xl border-none shadow-sm outline-none focus:ring-2 ring-green-500 bg-white" 
+                                        onChange={(e) => setSearch(e.target.value)} 
+                                    />
+                                    <i className="fa-solid fa-magnifying-glass absolute right-4 top-5 text-slate-300"></i>
+                                </div>
+
+                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                                    {filtered.map(p => (
+                                        <div key={p.id} className="bg-white rounded-3xl overflow-hidden border border-slate-100 product-card flex flex-col">
+                                            <img src={p.image} className="h-32 md:h-44 w-full object-cover" loading="lazy" />
+                                            <div className="p-3 flex-1 flex flex-col">
+                                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">{p.cat}</span>
+                                                <h3 className="font-bold text-slate-800 text-xs mt-1 line-clamp-2 h-8">{p.nom}</h3>
+                                                <p className="text-green-600 font-black text-sm mt-2">{p.prix.toLocaleString()} F</p>
+                                                <button onClick={() => addToCart(p)} className="mt-auto w-full py-2.5 bg-slate-900 text-white rounded-xl text-[10px] font-bold uppercase hover:bg-green-600 transition">Ajouter</button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* VUE PANIER */}
+                        {view === 'cart' && (
+                            <div className="max-w-xl mx-auto bg-white p-6 rounded-[30px] shadow-xl">
+                                <h2 className="text-xl font-black mb-6">MON PANIER</h2>
+                                {cart.length === 0 ? <p className="text-center py-10 text-slate-300 italic">Le panier est vide</p> : (
+                                    <div className="space-y-4">
+                                        {cart.map(item => (
+                                            <div key={item.id} className="flex items-center justify-between border-b pb-3">
+                                                <div className="flex items-center space-x-3">
+                                                    <img src={item.image} className="w-10 h-10 rounded-lg object-cover" />
+                                                    <div><h4 className="font-bold text-xs">{item.nom}</h4><p className="text-[10px] text-slate-400">{item.qty} x {item.prix} F</p></div>
+                                                </div>
+                                                <button onClick={() => setCart(cart.filter(x => x.id !== item.id))} className="text-red-400"><i className="fa-solid fa-trash-can"></i></button>
+                                            </div>
+                                        ))}
+                                        <div className="pt-4 flex justify-between items-center text-xl font-black">
+                                            <span>Total</span>
+                                            <span className="text-green-600">{cart.reduce((a,c) => a + c.prix*c.qty, 0).toLocaleString()} F</span>
+                                        </div>
+                                        <form onSubmit={validateOrder} className="mt-6 space-y-3">
+                                            <input name="nom" placeholder="Votre nom" className="w-full border-none bg-slate-50 p-4 rounded-xl outline-none" required />
+                                            <input name="tel" placeholder="N° de téléphone" className="w-full border-none bg-slate-50 p-4 rounded-xl outline-none" required />
+                                            <button className="w-full bg-green-600 text-white py-4 rounded-2xl font-black uppercase shadow-lg">Commander (WhatsApp)</button>
+                                        </form>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* VUE ADMIN */}
+                        {view === 'admin' && isAdmin && (
+                            <div className="space-y-6">
+                                <div className="bg-slate-900 text-white p-6 rounded-[30px] shadow-lg flex justify-between items-center">
+                                    <h2 className="text-lg font-bold italic underline">GESTION PROPRIÉTAIRE</h2>
+                                    <button onClick={() => { localStorage.clear(); location.reload(); }} className="bg-red-500 text-[10px] px-3 py-1 rounded">Réinitialiser Tout</button>
+                                </div>
+                                
+                                <div className="bg-white p-6 rounded-[30px] border shadow-sm">
+                                    <h3 className="font-bold mb-4 text-sm uppercase">Ajouter un produit</h3>
+                                    <form onSubmit={(e) => {
+                                        e.preventDefault();
+                                        const f = new FormData(e.target);
+                                        const p = { id: Date.now(), nom: f.get('nom'), prix: parseInt(f.get('prix')), image: f.get('image'), cat: f.get('cat') };
+                                        setProducts([p, ...products]);
+                                        e.target.reset();
+                                    }} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <input name="nom" placeholder="Nom du produit" className="bg-slate-50 p-3 rounded-xl border-none outline-none" required />
+                                        <input name="prix" type="number" placeholder="Prix FCFA" className="bg-slate-50 p-3 rounded-xl border-none outline-none" required />
+                                        <input name="image" placeholder="Lien image URL" className="bg-slate-50 p-3 rounded-xl border-none outline-none md:col-span-2" />
+                                        <button className="md:col-span-2 bg-indigo-600 text-white py-3 rounded-xl font-bold uppercase text-xs">Mettre en ligne</button>
+                                    </form>
+                                </div>
+
+                                <div className="bg-white rounded-[30px] shadow-sm border overflow-hidden">
+                                    <table className="w-full text-left text-xs">
+                                        <thead className="bg-slate-50 font-bold text-slate-400 border-b">
+                                            <tr><th className="p-4 uppercase">Produit</th><th className="p-4 uppercase">Prix</th><th className="p-4 text-right">Action</th></tr>
+                                        </thead>
+                                        <tbody className="divide-y">
+                                            {products.map(p => (
+                                                <tr key={p.id} className="hover:bg-slate-50">
+                                                    <td className="p-4 font-bold text-slate-700">{p.nom}</td>
+                                                    <td className="p-4 font-black text-green-600">{p.prix} F</td>
+                                                    <td className="p-4 text-right">
+                                                        <button onClick={() => setProducts(products.filter(x => x.id !== p.id))} className="text-red-300 hover:text-red-600"><i className="fa-solid fa-trash-can"></i></button>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* BARRE DE NAVIGATION MOBILE */}
+                    <nav className="fixed bottom-0 w-full bg-white/90 backdrop-blur-md border-t flex justify-around py-4 md:hidden z-50 shadow-2xl">
+                        <i onClick={() => setView('shop')} className={`fa-solid fa-store text-xl ${view === 'shop' ? 'text-green-600' : 'text-slate-300'}`}></i>
+                        <i onClick={() => setView('cart')} className={`fa-solid fa-basket-shopping text-xl ${view === 'cart' ? 'text-green-600' : 'text-slate-300'}`}></i>
+                        <i onClick={() => { if(isAdmin) setView('admin'); else setView('shop'); }} className={`fa-solid fa-chart-pie text-xl ${view === 'admin' ? 'text-indigo-600' : 'text-slate-300'}`}></i>
+                    </nav>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
